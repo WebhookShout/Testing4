@@ -20,6 +20,14 @@ export default {
     }
 
     try {
+      // CHECK DATABASE
+      if (url.pathname === "/check") {
+        return Response.json({
+          database_exists: !!env.DB,
+          available_bindings: Object.keys(env)
+        });
+      }
+      
       // WRITE DATA
       if (url.pathname === "/write" && request.method === "POST") {
         const body = await request.json();
