@@ -46,6 +46,19 @@ export default {
         });
       }
 
+      // READ SPECIFIC DATA
+      if (url.pathname === "/read" && request.method === "GET") {
+        const id = Number(url.searchParams.get("id"));
+        if (!Number.isInteger(id) || id <= 0) {
+          return response({ error: "Invalid ID" }, 400);
+        }
+        const result = await env.DB.prepare("SELECT * FROM Messages WHERE id = ?").bind(id).first();
+        return response({
+          success: true,
+          data: result || null
+        });
+      }
+      
       // READ DATA
       if (url.pathname === "/read" && request.method === "GET") {
         const { results } = await env.DB.prepare(
