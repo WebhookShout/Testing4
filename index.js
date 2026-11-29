@@ -30,13 +30,8 @@ export default {
     }
 
 
-    // CHECK DATABASE EXISTANCE
-    if (url.pathname === "/check") {
-        return new Response(JSON.stringify({
-            database_exists: !!env.DB,
-            available_bindings: Object.keys(env)
-        }), { headers });
-      }
+
+    
 
       
       // WRITE DATA
@@ -87,7 +82,18 @@ export default {
         });
       }
 
-      return response({ error: "Not Found" }, 404);
+    // CHECK DATABASE EXISTANCE
+    if (url.pathname === "/check") {
+        return new Response(JSON.stringify({
+            database_exists: !!env.DB,
+            available_bindings: Object.keys(env)
+        }), { 
+            headers 
+        });
+    }
 
+
+
+    return new Response("404: Not Found", { headers });
   }
 };
