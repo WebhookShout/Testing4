@@ -9,35 +9,35 @@ CREATE TABLE IF NOT EXISTS Messages (
 
 
 
+
+
+// HEADERS
+const headers = {
+    "Content-Type": "application/json",
+    "Access-Control-Allow-Origin": "*"
+    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization"
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    
-    const headers = {
-      "Content-Type": "application/json",
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type, Authorization"
-    };
 
-    const response = (data, status = 200) =>
-      new Response(JSON.stringify(data), {
-        status,
-        headers
-      });
-
+      
+    // IMPORTANT DO NOT REMOVE IT
     if (request.method === "OPTIONS") {
       return new Response(null, { headers });
     }
 
-    try {
-      // CHECK DATABASE
-      if (url.pathname === "/check") {
-        return Response.json({
-          database_exists: !!env.DB,
-          available_bindings: Object.keys(env)
-        });
+
+    // CHECK DATABASE EXISTANCE
+    if (url.pathname === "/check") {
+        return new Response(JSON.stringify({
+            database_exists: !!env.DB,
+            available_bindings: Object.keys(env)
+        }), { headers });
       }
+
       
       // WRITE DATA
       if (url.pathname === "/write" && request.method === "POST") {
@@ -80,11 +80,7 @@ export default {
         if (!Number.isInteger(id) || id <= 0) {
           return response({ error: "Invalid ID" }, 400);
         }
-
-        const result = await env.DB.prepare(
-          "DELETE FROM Messages WHERE id = ?"
-        ).bind(id).run();
-
+        const result = await env.DB.prepare("DELETE FROM Messages WHERE id = ?").bind(id).run();
         return response({
           success: true,
           deleted: result.meta.changes > 0
@@ -93,11 +89,5 @@ export default {
 
       return response({ error: "Not Found" }, 404);
 
-    } catch (error) {
-      return response({
-        success: false,
-        error: error.message
-      }, 500);
-    }
   }
 };
