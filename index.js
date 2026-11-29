@@ -1,9 +1,26 @@
-/* SQL COMMAND (CREATE TABLE)
-CREATE TABLE IF NOT EXISTS Messages (
+/* HOW TO MAKE DATABASE IN CLOUDFLARE
+
+1ST STEP
+  In Cloudflare Dashboard:
+  1. Go to Storage & databases → D1 SQL Database.
+  2. Create a database.
+  3. Open its SQL Console.
+  4. Execute this SQL:
+  
+  CREATE TABLE IF NOT EXISTS Messages (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     data TEXT NOT NULL,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
-);
+  );
+
+2ND STEP
+  Connect D1 to your Worker
+  1. Open your Worker's settings:
+  2. Go to Settings → Bindings.
+  3. Click Add Binding.
+  4. Add a D1 database binding.
+     Put Variable name: "DB"
+     Select your database.
 */
 
 
