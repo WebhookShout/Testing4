@@ -11,12 +11,11 @@ CREATE TABLE IF NOT EXISTS Messages (
 
 
 
-// HEADERS
-const headers = {
-    "Content-Type": "application/json",
-    "Access-Control-Allow-Origin": "*"
-    "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization"
+// CORS HEADERS
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type',
 };
 
 export default {
@@ -26,74 +25,55 @@ export default {
       
     // IMPORTANT DO NOT REMOVE IT
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers });
+      return new Response(null, { status: 204, headers: CORS });
     }
 
 
 
+    // WRITE DATA
+    if (url.pathname === "/write" && request.method === "POST") {
+      const body = await request.json();
+      const result = await env.DB.prepare("INSERT INTO Messages (data) VALUES (?)").bind(JSON.stringify(body)).run();
+      return new Response(JSON.stringify({ success: true, id: result.meta.last_row_id }), { status: 403, headers: { "Content-Type": "text/plain", ...CORS }});
+    }
+      
     
+    // READ SPECIFIC DATA
+    if (url.pathname === "/readkey" && request.method === "GET") {
+      const id = Number(url.searchParams.get("id"));
+      const result = await env.DB.prepare("SELECT * FROM Messages WHERE id = ?").bind(id).first();
+      if (!result) {
+        return new Response(JSON.stringify({ success: false, data: null }), { status: 404, headers: { "Content-Type": "text/plain", ...CORS }});
+      }
+      return new Response(JSON.stringify({ success: true, data: JSON.parse(result) }), { status: 200, headers: { "Content-Type": "text/plain", ...CORS }});
+    }
+      
+      
+    // READ DATA
+    if (url.pathname === "/read" && request.method === "GET") {
+      const { results } = await env.DB.prepare("SELECT * FROM Messages ORDER BY id DESC").all();
+      return new Response(JSON.stringify({ success: true, data: results }), { status: 200, headers: { "Content-Type": "text/plain", ...CORS }});
+    }
 
       
-      // WRITE DATA
-      if (url.pathname === "/write" && request.method === "POST") {
-        const body = await request.json();
-        const result = await env.DB.prepare("INSERT INTO Messages (data) VALUES (?)").bind(JSON.stringify(body)).run();
-        return response({
-          success: true,
-          id: result.meta.last_row_id
-        });
+    // DELETE DATA
+    if (url.pathname === "/delete" && request.method === "DELETE") {
+      const id = Number(url.searchParams.get("id"));
+      if (!id || !Number.isInteger(id) || id <= 0) {
+          return new Response(JSON.stringify({ error: "Invalid ID" }), { status: 400, headers: { "Content-Type": "text/plain", ...CORS }});
       }
+      const result = await env.DB.prepare("DELETE FROM Messages WHERE id = ?").bind(id).run();
+      return new Response(JSON.stringify({ success: true, deleted: result.meta.changes > 0 }), { status: 200, headers: { "Content-Type": "text/plain", ...CORS }});
+    }
 
-      // READ SPECIFIC DATA
-      if (url.pathname === "/readkey" && request.method === "GET") {
-        const id = Number(url.searchParams.get("id"));
-        const result = await env.DB.prepare("SELECT * FROM Messages WHERE id = ?").bind(id).first();
-        if (!result) {
-          return response({ success: false, data: null });
-        }
-        return response({
-          success: true,
-          data: JSON.parse(result)
-        });
-      }
       
-      // READ DATA
-      if (url.pathname === "/read" && request.method === "GET") {
-        const { results } = await env.DB.prepare(
-          "SELECT * FROM Messages ORDER BY id DESC"
-        ).all();
-
-        return response({
-          success: true,
-          data: results
-        });
-      }
-
-      // DELETE DATA
-      if (url.pathname === "/delete" && request.method === "DELETE") {
-        const id = Number(url.searchParams.get("id"));
-        if (!Number.isInteger(id) || id <= 0) {
-          return response({ error: "Invalid ID" }, 400);
-        }
-        const result = await env.DB.prepare("DELETE FROM Messages WHERE id = ?").bind(id).run();
-        return response({
-          success: true,
-          deleted: result.meta.changes > 0
-        });
-      }
-
     // CHECK DATABASE EXISTANCE
     if (url.pathname === "/check") {
-        return new Response(JSON.stringify({
-            database_exists: !!env.DB,
-            available_bindings: Object.keys(env)
-        }), { 
-            headers 
-        });
+        return new Response(JSON.stringify({ database_exists: !!env.DB, available_bindings: Object.keys(env) }), { status: 200, headers: { "Content-Type": "text/plain", ...CORS }});
     }
 
 
 
-    return new Response("404: Not Found", { headers });
+    return new Response("404: Not Found", { status: 404, headers: { "Content-Type": "text/plain", ...CORS }});
   }
 };
