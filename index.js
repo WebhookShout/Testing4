@@ -47,10 +47,7 @@ export default {
         }
         return response({
           success: true,
-          data: {
-            id: id,
-            ...JSON.parse(result.data)
-          }
+          data: JSON.parse(result)
         });
       }
       
