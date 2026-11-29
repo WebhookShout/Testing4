@@ -1,3 +1,14 @@
+/* SQL COMMAND
+CREATE TABLE IF NOT EXISTS Messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    data TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+*/
+
+
+
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
