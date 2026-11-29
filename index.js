@@ -2,6 +2,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    return Response.json({
+      database_exists: !!env.DB,
+      available_bindings: Object.keys(env)
+    });
+    
     const headers = {
       "Content-Type": "application/json",
       "Access-Control-Allow-Origin": "*",
