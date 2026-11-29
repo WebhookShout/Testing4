@@ -45,7 +45,7 @@ export default {
       if (!result) {
         return new Response(JSON.stringify({ success: false, data: null }), { status: 404, headers: { "Content-Type": "application/json", ...CORS }});
       }
-      return new Response(JSON.stringify({ success: true, data: JSON.parse(result) }), { status: 200, headers: { "Content-Type": "application/json", ...CORS }});
+      return new Response(JSON.stringify({ success: true, data: { ...JSON.parse(result) }}), { status: 200, headers: { "Content-Type": "application/json", ...CORS }});
     }
       
       
