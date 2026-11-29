@@ -31,15 +31,7 @@ export default {
       // WRITE DATA
       if (url.pathname === "/write" && request.method === "POST") {
         const body = await request.json();
-
-        if (!body.message) {
-          return response({ error: "Message is required" }, 400);
-        }
-
-        const result = await env.DB.prepare(
-          "INSERT INTO Messages (message) VALUES (?)"
-        ).bind(body.message).run();
-
+        const result = await env.DB.prepare("INSERT INTO Messages (data) VALUES (?)").bind(JSON.stringify(body)).run();
         return response({
           success: true,
           id: result.meta.last_row_id
@@ -49,13 +41,13 @@ export default {
       // READ SPECIFIC DATA
       if (url.pathname === "/readkey" && request.method === "GET") {
         const id = Number(url.searchParams.get("id"));
-        if (!Number.isInteger(id) || id <= 0) {
-          return response({ error: "Invalid ID" }, 400);
-        }
         const result = await env.DB.prepare("SELECT * FROM Messages WHERE id = ?").bind(id).first();
+        if (!result) {
+          return response({ success: false, data: null });
+        }
         return response({
           success: true,
-          data: result || null
+          data: JSON.parse(result.data)
         });
       }
       
