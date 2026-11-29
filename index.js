@@ -1,7 +1,6 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const id = url.searchParams.get("id");
     
     const headers = {
       "Content-Type": "application/json",
@@ -48,7 +47,8 @@ export default {
       }
 
       // READ SPECIFIC DATA
-      if (url.pathname === "/read" && request.method === "GET" && id) {
+      if (url.pathname === "/readkey" && request.method === "GET") {
+        const id = Number(url.searchParams.get("id"));
         if (!Number.isInteger(id) || id <= 0) {
           return response({ error: "Invalid ID" }, 400);
         }
@@ -74,7 +74,6 @@ export default {
       // DELETE DATA
       if (url.pathname === "/delete" && request.method === "DELETE") {
         const id = Number(url.searchParams.get("id"));
-
         if (!Number.isInteger(id) || id <= 0) {
           return response({ error: "Invalid ID" }, 400);
         }
