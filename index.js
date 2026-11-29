@@ -47,8 +47,10 @@ export default {
         }
         return response({
           success: true,
-          id: id,
-          data: JSON.parse(result.data)
+          data: {
+            id: id,
+            ...JSON.parse(result.data)
+          }
         });
       }
       
